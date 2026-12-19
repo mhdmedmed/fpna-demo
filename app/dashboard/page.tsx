@@ -9,6 +9,7 @@ export default function Dashboard() {
   const [countries, setCountries] = useState<any[]>([]);
   const [selectedCountry, setSelectedCountry] = useState("All");
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ country_id: "1", period: "", revenue: "", cogs: "", opex: "", ebitda: "", net_profit: "" });
   const router = useRouter();
 
@@ -23,10 +24,11 @@ export default function Dashboard() {
     const checkUserAndFetch = async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) {
-        router.push("/login");
+        router.replace("/login");
         return;
       }
-      fetchData();
+      await fetchData();
+      setLoading(false);
     };
     checkUserAndFetch();
   }, [router]);
@@ -52,6 +54,14 @@ export default function Dashboard() {
     setShowForm(false);
     fetchData();
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <p className="text-slate-600">Loading...</p>
+      </div>
+    );
+  }
 
   const filtered = selectedCountry === "All" ? data : data.filter((d) => d.country_id === Number(selectedCountry));
   const totalRevenue = filtered.reduce((s, r) => s + Number(r.revenue || 0), 0);
